@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  forgejo:
+    image: forgejo/forgejo:latest
+    container_name: forgejo
+    depends_on:
+      - db
+  environment:
+    USER_UID: 1000
+    USER_GID: 1000
+    DB_TYPE: postgres
+    DB_HOST: db
+    DB_PORT: 5432
+    DB_NAME: forgejo
+    DB_USER: forgejo
+  ports:
+  - "3000:8081"
+  - "223:22"
+  volumes:
+  - forgejo_data:/data
+  restart: unless_stopped
+
+db:
+  image: postgres:15
+  container_name: forgejo_db
+  environment:
+    POSTGRES_DB: forgejo
+    POSTGRES_USER: forgejo
+    POSTGRES_PASSWORD: forgejo_password
+    
+    volumes:
+    - db_data:/var/lib/postgresql/data
+    restart: unless_stopped
+
+  volumes:
+    forgejo_data:
+    db_data:
+
+
+
